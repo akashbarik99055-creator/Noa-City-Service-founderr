@@ -2,13 +2,15 @@
 
 A small full-stack directory for finding and managing local service listings.
 The frontend is plain HTML, CSS, and JavaScript. The REST API uses Java 17,
-Spring Boot, Spring Data JPA, and MySQL.
+Spring Boot, and Spring Data JPA. Local development uses MySQL; the Docker
+deployment profile uses PostgreSQL.
 
 ## Requirements
 
 - Java 17
 - Maven 3.9 or later
-- MySQL 8
+- MySQL 8 for local development
+- PostgreSQL for the Render deployment
 - Python 3 (or the VS Code Live Server extension) to serve the frontend
 
 ## 1. Create a local MySQL database and user
@@ -53,6 +55,27 @@ The API listens on `http://localhost:8080`. You can override the port with
 `SERVER_PORT`. By default, CORS permits the local frontend origins on ports
 5500 and 8081; set `CORS_ALLOWED_ORIGINS` to a comma-separated list when using
 different origins.
+
+## Render deployment
+
+The backend Dockerfile activates the `render` Spring profile. In the Render
+service settings, set the Root Directory to `backend` so the Dockerfile and
+build context align, then configure:
+
+- `DB_HOST` — the PostgreSQL internal hostname from the Render database
+- `DB_PORT` — the PostgreSQL port (normally `5432`)
+- `DB_NAME` — the database name
+- `DB_USERNAME` — the PostgreSQL user
+- `DB_PASSWORD` — the PostgreSQL user's password
+- `JWT_SECRET` — a private Base64-encoded random key of at least 32 bytes
+- `CORS_ALLOWED_ORIGINS` — the deployed frontend's origin, for example
+  `https://your-frontend.example.com`
+
+The Render profile constructs the JDBC URL as
+`jdbc:postgresql://DB_HOST:DB_PORT/DB_NAME?sslmode=require`; configure only the
+host, port, and database name values, not a `postgres://` or `postgresql://`
+URL. Keep passwords and signing keys in Render's environment settings, never
+in source control. Render supplies `PORT` to the Docker container.
 
 ## 3. Start the frontend
 
