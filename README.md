@@ -71,11 +71,20 @@ build context align, then configure:
 - `CORS_ALLOWED_ORIGINS` — the deployed frontend's origin, for example
   `https://your-frontend.example.com`
 
-The Render profile constructs the JDBC URL as
-`jdbc:postgresql://DB_HOST:DB_PORT/DB_NAME?sslmode=require`; configure only the
-host, port, and database name values, not a `postgres://` or `postgresql://`
-URL. Keep passwords and signing keys in Render's environment settings, never
-in source control. Render supplies `PORT` to the Docker container.
+The Render profile constructs a JDBC URL from `DB_HOST`, `DB_PORT`, and
+`DB_NAME`, with `PGHOST`, `PGPORT`, and `PGDATABASE` as fallbacks. It likewise
+accepts `PGUSER` and `PGPASSWORD` as fallbacks for `DB_USERNAME` and
+`DB_PASSWORD`. Copy the **Internal Hostname** exactly from the Render database
+dashboard (Render hostnames typically start with `dpg-`); do not use a partial
+hostname, a guessed hostname, or the full `postgres://` connection URI as the
+host. The default port is `5432` and SSL mode is `require`.
+
+Alternatively, set `SPRING_DATASOURCE_URL` to a complete JDBC URL beginning
+with `jdbc:postgresql://`. Do not put `${...}` placeholders in that Render
+environment-variable value; Spring resolves placeholders in the application
+configuration, not in values supplied by the deployment platform. Keep
+passwords and signing keys in Render's environment settings, never in source
+control. Render supplies `PORT` to the Docker container.
 
 ## 3. Start the frontend
 
