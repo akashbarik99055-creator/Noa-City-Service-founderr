@@ -16,4 +16,4 @@ ENV SPRING_PROFILES_ACTIVE=render
 
 EXPOSE 8080
 
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "unset SPRING_DATASOURCE_URL; exec java -Dserver.port=${PORT:-8080} -jar app.jar"]
